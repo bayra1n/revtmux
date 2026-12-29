@@ -1,3 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="rt_accent">#B8432F</color>
+    <color name="rt_on_accent">#FFFFFF</color>
+    <color name="rt_drawer">#F6F7FA</color>
+    <color name="rt_row_current">#E3E7F1</color>
+    <color name="rt_chip">#E3E7F1</color>
+    <color name="rt_text">#171A21</color>
+    <color name="rt_text_dim">#5A6172</color>
+    <color name="rt_running">#177A4A</color>
+    <color name="rt_failed">#C62F3B</color>
+    <color name="rt_finished">#6B7282</color>
+    <color name="rt_keys_bar">#15171D</color>
+    <color name="rt_key">#252933</color>
+    <color name="rt_key_pressed">#3D4352</color>
+    <color name="rt_key_text">#E8EAF0</color>
+    <color name="rt_key_toggled">#FF8F7A</color>
+    <color name="rt_key_toggled_text">#101216</color>
 </resources>

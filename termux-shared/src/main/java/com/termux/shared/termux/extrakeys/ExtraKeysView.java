@@ -2,6 +2,7 @@ package com.termux.shared.termux.extrakeys;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.graphics.Typeface;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -178,6 +179,13 @@ public final class ExtraKeysView extends GridLayout {
     protected int mButtonActiveBackgroundColor;
 
     /** Defines whether text for the extra keys button should be all capitalized automatically. */
+    /** Background of a special button while it is toggled on. Same as the normal background unless
+     * the theme sets {@code extraKeysButtonToggledBackgroundColor}. */
+    protected int mButtonToggledBackgroundColor;
+
+    private static final int BUTTON_MARGIN_DP = 3;
+    private static final int BUTTON_CORNER_RADIUS_DP = 9;
+
     protected boolean mButtonTextAllCaps = true;
 
 
@@ -220,6 +228,9 @@ public final class ExtraKeysView extends GridLayout {
             ThemeUtils.getSystemAttrColor(context, ATTR_BUTTON_ACTIVE_TEXT_COLOR, DEFAULT_BUTTON_ACTIVE_TEXT_COLOR),
             ThemeUtils.getSystemAttrColor(context, ATTR_BUTTON_BACKGROUND_COLOR, DEFAULT_BUTTON_BACKGROUND_COLOR),
             ThemeUtils.getSystemAttrColor(context, ATTR_BUTTON_ACTIVE_BACKGROUND_COLOR, DEFAULT_BUTTON_ACTIVE_BACKGROUND_COLOR));
+
+        mButtonToggledBackgroundColor = ThemeUtils.getSystemAttrColor(context,
+            R.attr.extraKeysButtonToggledBackgroundColor, mButtonBackgroundColor);
 
         setLongPressTimeout(ViewConfiguration.getLongPressTimeout());
         setLongPressRepeatDelay(DEFAULT_LONG_PRESS_REPEAT_DELAY);
@@ -328,6 +339,37 @@ public final class ExtraKeysView extends GridLayout {
     }
 
     /** Set {@link #mButtonTextAllCaps}. */
+    public int getButtonToggledBackgroundColor() {
+        return mButtonToggledBackgroundColor;
+    }
+
+    private boolean isToggledOn(ExtraKeyButton buttonInfo) {
+        if (!isSpecialButton(buttonInfo)) return false;
+        SpecialButtonState state = mSpecialButtons.get(SpecialButton.valueOf(buttonInfo.getKey()));
+        return state != null && state.isActive;
+    }
+
+    /** The background a button should have when it is not being pressed. */
+    private int getRestingBackgroundColor(ExtraKeyButton buttonInfo) {
+        return isToggledOn(buttonInfo) ? mButtonToggledBackgroundColor : mButtonBackgroundColor;
+    }
+
+    /** Give a button the rounded key shape. */
+    private void styleKey(MaterialButton button) {
+        button.setInsetTop(0);
+        button.setInsetBottom(0);
+        button.setMinWidth(0);
+        button.setMinHeight(0);
+        button.setMinimumWidth(0);
+        button.setMinimumHeight(0);
+        button.setCornerRadius(dpToPx(BUTTON_CORNER_RADIUS_DP));
+        button.setTypeface(Typeface.MONOSPACE);
+    }
+
+    private int dpToPx(int dp) {
+        return Math.round(dp * getResources().getDisplayMetrics().density);
+    }
+
     public void setButtonTextAllCaps(boolean buttonTextAllCaps) {
         mButtonTextAllCaps = buttonTextAllCaps;
     }
@@ -410,9 +452,12 @@ public final class ExtraKeysView extends GridLayout {
                 }
 
                 button.setText(buttonInfo.getDisplay());
-                button.setTextColor(mButtonTextColor);
+                // A special button can still be toggled on from before a reload.
+                button.setTextColor(isToggledOn(buttonInfo) ? mButtonActiveTextColor : mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
+                styleKey(button);
+                button.setBackgroundColor(getRestingBackgroundColor(buttonInfo));
 
                 button.setOnClickListener(view -> {
                     performExtraKeyButtonHapticFeedback(view, buttonInfo, button);
@@ -432,7 +477,7 @@ public final class ExtraKeysView extends GridLayout {
                                 // Show popup on swipe up
                                 if (mPopupWindow == null && event.getY() < 0) {
                                     stopScheduledExecutors();
-                                    view.setBackgroundColor(mButtonBackgroundColor);
+                                    view.setBackgroundColor(getRestingBackgroundColor(buttonInfo));
                                     showPopup(view, buttonInfo.getPopup());
                                 }
                                 if (mPopupWindow != null && event.getY() > 0) {
@@ -443,12 +488,12 @@ public final class ExtraKeysView extends GridLayout {
                             return true;
 
                         case MotionEvent.ACTION_CANCEL:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            view.setBackgroundColor(getRestingBackgroundColor(buttonInfo));
                             stopScheduledExecutors();
                             return true;
 
                         case MotionEvent.ACTION_UP:
-                            view.setBackgroundColor(mButtonBackgroundColor);
+                            view.setBackgroundColor(getRestingBackgroundColor(buttonInfo));
                             stopScheduledExecutors();
                             // If ACTION_UP up was not from a repetitive key or was with a key with a popup button
                             if (mLongPressCount == 0 || mPopupWindow != null) {
@@ -476,7 +521,8 @@ public final class ExtraKeysView extends GridLayout {
                 } else {
                     param.height = 0;
                 }
-                param.setMargins(0, 0, 0, 0);
+                int margin = dpToPx(BUTTON_MARGIN_DP);
+                param.setMargins(margin, margin, margin, margin);
                 param.columnSpec = GridLayout.spec(col, GridLayout.FILL, 1.f);
                 param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
                 button.setLayoutParams(param);
@@ -606,6 +652,7 @@ public final class ExtraKeysView extends GridLayout {
         button.setMinimumHeight(0);
         button.setWidth(width);
         button.setHeight(height);
+        styleKey(button);
         button.setBackgroundColor(mButtonActiveBackgroundColor);
         mPopupWindow = new PopupWindow(this);
         mPopupWindow.setWidth(LayoutParams.WRAP_CONTENT);
@@ -654,12 +701,21 @@ public final class ExtraKeysView extends GridLayout {
         return true;
     }
 
+    /** Turn a special button off, also when it is locked, such as before its key is removed. */
+    public void releaseSpecialButton(SpecialButton specialButton) {
+        SpecialButtonState state = mSpecialButtons.get(specialButton);
+        if (state == null) return;
+        state.setIsLocked(false);
+        state.setIsActive(false);
+    }
+
     public MaterialButton createSpecialButton(String buttonKey, boolean needUpdate) {
         SpecialButtonState state = mSpecialButtons.get(SpecialButton.valueOf(buttonKey));
         if (state == null) return null;
         state.setIsCreated(true);
         MaterialButton button = new MaterialButton(getContext(), null, android.R.attr.buttonBarButtonStyle);
         button.setTextColor(state.isActive ? mButtonActiveTextColor : mButtonTextColor);
+        button.setBackgroundColor(state.isActive ? mButtonToggledBackgroundColor : mButtonBackgroundColor);
         if (needUpdate) {
             state.buttons.add(button);
         }

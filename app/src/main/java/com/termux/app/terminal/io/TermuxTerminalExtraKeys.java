@@ -18,6 +18,7 @@ import com.termux.shared.termux.settings.properties.TermuxSharedProperties;
 import com.termux.shared.termux.terminal.io.TerminalExtraKeys;
 import com.termux.view.TerminalView;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 
 public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
@@ -29,6 +30,28 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
     final TermuxTerminalSessionActivityClient mTermuxTerminalSessionActivityClient;
 
     private static final String LOG_TAG = "TermuxTerminalExtraKeys";
+
+    /** Row shown above the user's extra keys while "more keys" is expanded. */
+    static final String MORE_KEYS_ROW = "[{key: 'SHIFT', display: '⇧'},'INS','DEL','|','~','BKSP','ENTER']";
+
+    private boolean mMoreKeysExpanded;
+
+    public boolean isMoreKeysExpanded() {
+        return mMoreKeysExpanded;
+    }
+
+    public void setMoreKeysExpanded(boolean expanded) {
+        mMoreKeysExpanded = expanded;
+        setExtraKeys();
+    }
+
+    /** Put {@link #MORE_KEYS_ROW} on top of the rows of an {@code extra-keys} property value. */
+    static String addMoreKeysRow(String extraKeys) throws JSONException {
+        JSONArray rows = new JSONArray(extraKeys);
+        JSONArray result = new JSONArray().put(new JSONArray(MORE_KEYS_ROW));
+        for (int i = 0; i < rows.length(); i++) result.put(rows.get(i));
+        return result.toString();
+    }
 
     public TermuxTerminalExtraKeys(TermuxActivity activity, @NonNull TerminalView terminalView,
                                    TermuxTerminalViewClient termuxTerminalViewClient,
@@ -61,6 +84,8 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
                 Logger.logError(TermuxSharedProperties.LOG_TAG, "The style \"" + extraKeysStyle + "\" for the key \"" + TermuxPropertyConstants.KEY_EXTRA_KEYS_STYLE + "\" is invalid. Using default style instead.");
                 extraKeysStyle = TermuxPropertyConstants.DEFAULT_IVALUE_EXTRA_KEYS_STYLE;
             }
+
+            if (mMoreKeysExpanded) extrakeys = addMoreKeysRow(extrakeys);
 
             mExtraKeysInfo = new ExtraKeysInfo(extrakeys, extraKeysStyle, ExtraKeysConstants.CONTROL_CHARS_ALIASES);
         } catch (JSONException e) {

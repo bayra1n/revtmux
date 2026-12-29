@@ -12,6 +12,9 @@ import android.content.ServiceConnection;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Gravity;
@@ -24,6 +27,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.termux.R;
@@ -47,12 +51,14 @@ import com.termux.app.terminal.TermuxSessionsListViewController;
 import com.termux.app.terminal.io.TerminalToolbarViewPager;
 import com.termux.app.terminal.TermuxTerminalViewClient;
 import com.termux.shared.termux.extrakeys.ExtraKeysView;
+import com.termux.shared.termux.extrakeys.SpecialButton;
 import com.termux.shared.termux.interact.TextInputDialogUtils;
 import com.termux.shared.logger.Logger;
 import com.termux.shared.termux.TermuxUtils;
 import com.termux.shared.termux.settings.properties.TermuxAppSharedProperties;
 import com.termux.shared.termux.theme.TermuxThemeUtils;
 import com.termux.shared.theme.NightMode;
+import com.termux.shared.view.KeyboardUtils;
 import com.termux.shared.view.ViewUtils;
 import com.termux.terminal.TerminalSession;
 import com.termux.terminal.TerminalSessionClient;
@@ -62,6 +68,7 @@ import com.termux.view.TerminalViewClient;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
@@ -246,6 +253,10 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setTerminalToolbarView(savedInstanceState);
 
         setSettingsButtonView();
+
+        setDrawerTitleView();
+
+        setBottomPanelButtons();
 
         setNewSessionButtonView();
 
@@ -545,6 +556,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         final boolean showNow = mPreferences.toogleShowTerminalToolbar();
         Logger.showToast(this, (showNow ? getString(R.string.msg_enabling_terminal_toolbar) : getString(R.string.msg_disabling_terminal_toolbar)), true);
         terminalToolbarViewPager.setVisibility(showNow ? View.VISIBLE : View.GONE);
+        updateMoreKeysButton();
         if (showNow && isTerminalToolbarTextInputViewSelected()) {
             // Focus the text input view if just revealed.
             findViewById(R.id.terminal_toolbar_text_input).requestFocus();
@@ -568,6 +580,70 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         settingsButton.setOnClickListener(v -> {
             ActivityUtils.startActivity(this, new Intent(this, SettingsActivity.class));
         });
+    }
+
+    /** Color the "tmux" part of the drawer title with the accent color. */
+    private void setDrawerTitleView() {
+        TextView title = findViewById(R.id.drawer_title);
+        SpannableString text = new SpannableString(title.getText());
+        text.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.rt_accent)),
+            "rev".length(), text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(text);
+    }
+
+    private void setBottomPanelButtons() {
+        findViewById(R.id.menu_button).setOnClickListener(v -> getDrawer().openDrawer(Gravity.LEFT));
+        findViewById(R.id.text_box_button).setOnClickListener(v -> setFreeTextPanelShown(!isFreeTextPanelShown()));
+        findViewById(R.id.more_keys_button).setOnClickListener(v -> toggleMoreKeys());
+        findViewById(R.id.free_text_send_button).setOnClickListener(v -> sendFreeText());
+        updateMoreKeysButton();
+    }
+
+    private boolean isFreeTextPanelShown() {
+        return findViewById(R.id.free_text_panel).getVisibility() == View.VISIBLE;
+    }
+
+    private void setFreeTextPanelShown(boolean show) {
+        findViewById(R.id.free_text_panel).setVisibility(show ? View.VISIBLE : View.GONE);
+        ImageButton button = findViewById(R.id.text_box_button);
+        button.setColorFilter(ContextCompat.getColor(this, show ? R.color.rt_key_toggled : R.color.rt_key_text));
+        if (show) {
+            View input = findViewById(R.id.free_text_input);
+            input.requestFocus();
+            KeyboardUtils.showSoftKeyboard(this, input);
+        } else {
+            mTerminalView.requestFocus();
+        }
+    }
+
+    /** Paste the text box into the current session and press enter. */
+    private void sendFreeText() {
+        TerminalSession session = getCurrentSession();
+        if (session == null || !session.isRunning() || session.getEmulator() == null) return;
+
+        EditText input = findViewById(R.id.free_text_input);
+        String text = input.getText().toString();
+        // paste() turns newlines into carriage returns and uses bracketed paste if the program asks.
+        if (!text.isEmpty()) session.getEmulator().paste(text);
+        session.write("\r");
+        input.setText("");
+    }
+
+    private void toggleMoreKeys() {
+        boolean expand = !mTermuxTerminalExtraKeys.isMoreKeysExpanded();
+        if (!expand && mExtraKeysView != null) mExtraKeysView.releaseSpecialButton(SpecialButton.SHIFT);
+        mTermuxTerminalExtraKeys.setMoreKeysExpanded(expand);
+        setTerminalToolbarHeight();
+        if (mExtraKeysView != null)
+            mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
+        updateMoreKeysButton();
+    }
+
+    /** The "more keys" button only makes sense while the extra keys are shown. */
+    private void updateMoreKeysButton() {
+        ImageButton button = findViewById(R.id.more_keys_button);
+        button.setVisibility(mPreferences.shouldShowTerminalToolbar() ? View.VISIBLE : View.GONE);
+        button.setImageResource(mTermuxTerminalExtraKeys.isMoreKeysExpanded() ? R.drawable.rt_ic_collapse : R.drawable.rt_ic_expand);
     }
 
     private void setNewSessionButtonView() {
@@ -603,6 +679,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     public void onBackPressed() {
         if (getDrawer().isDrawerOpen(Gravity.LEFT)) {
             getDrawer().closeDrawers();
+        } else if (isFreeTextPanelShown()) {
+            setFreeTextPanelShown(false);
         } else {
             finishActivityIfNotFinishing();
         }

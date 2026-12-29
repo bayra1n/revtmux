@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="rt_accent">#2F5FD0</color>
+    <color name="rt_accent">#B8432F</color>
     <color name="rt_on_accent">#FFFFFF</color>
     <color name="rt_drawer">#F6F7FA</color>
     <color name="rt_row_current">#E3E7F1</color>
@@ -14,6 +14,6 @@
     <color name="rt_key">#252933</color>
     <color name="rt_key_pressed">#3D4352</color>
     <color name="rt_key_text">#E8EAF0</color>
-    <color name="rt_key_toggled">#8AB4FF</color>
+    <color name="rt_key_toggled">#FF8F7A</color>
     <color name="rt_key_toggled_text">#101216</color>
 </resources>

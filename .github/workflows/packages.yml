@@ -30,7 +30,9 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Prepare termux-packages
-        run: ./packages/prepare.sh "$RUNNER_TEMP/termux-packages"
+        run: |
+          ./packages/prepare.sh "$RUNNER_TEMP/termux-packages"
+          ./packages/add-mirrors.sh "$RUNNER_TEMP/termux-packages"
 
       - name: Start the build container
         working-directory: ${{ runner.temp }}/termux-packages

@@ -8,6 +8,7 @@ do not work here. This directory builds our own from [termux-packages](https://g
 | --- | --- |
 | `config.sh` | Package name, pinned termux-packages commit, and the lists of packages to build |
 | `prepare.sh` | Checks out termux-packages and adapts it to revtmux |
+| `add-mirrors.sh` | Adds source mirrors for when the site of a package is down |
 | `build.sh` | Builds the packages for one architecture, inside Termux's build container |
 | `make-repo.sh` | Makes a flat apt repository from the built `.deb` files |
 | `make-bootstrap.sh` | Makes `bootstrap-<arch>.zip`, which is built into the app |

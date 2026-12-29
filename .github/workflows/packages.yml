@@ -1,0 +1,115 @@
+name: Packages
+
+# Builds the bootstrap and packages for com.revtmux from source. See packages/README.md.
+
+on:
+  push:
+    branches:
+      - master
+      - 'claude/**'
+    paths:
+      - 'packages/**'
+      - '!packages/**.md'
+      - '.github/workflows/packages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: packages-${{ github.ref }}
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        arch: [aarch64, arm, i686, x86_64]
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Prepare termux-packages
+        run: ./packages/prepare.sh "$RUNNER_TEMP/termux-packages"
+
+      - name: Start the build container
+        working-directory: ${{ runner.temp }}/termux-packages
+        run: |
+          ./scripts/run-docker.sh true
+          ./scripts/free-space.sh
+          df -h /
+
+      - name: Restore packages built by an earlier run
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/state
+          key: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-
+
+      - name: Build
+        id: build
+        working-directory: ${{ runner.temp }}/termux-packages
+        run: |
+          . "$GITHUB_WORKSPACE/packages/config.sh"
+          docker exec termux-package-builder sudo ln -sfn "/data/data/$REVTMUX_PACKAGE_NAME/aosp" /system
+          if [ -f "$RUNNER_TEMP/state/data.tar.zst" ]; then
+            zstd -dc "$RUNNER_TEMP/state/data.tar.zst" | docker exec -i termux-package-builder tar -C / -xf -
+            mkdir -p output && cp "$RUNNER_TEMP"/state/output/* output/
+          fi
+          cp "$GITHUB_WORKSPACE/packages/build.sh" revtmux-build.sh
+          # Jobs are stopped after 6 hours. Stop earlier, so that the finished packages are saved.
+          ./scripts/run-docker.sh ./revtmux-build.sh ${{ matrix.arch }} 280 $BOOTSTRAP_PACKAGES $EXTRA_PACKAGES
+
+      - name: Collect the finished packages
+        id: collect
+        if: always() && steps.build.outcome != 'skipped'
+        working-directory: ${{ runner.temp }}/termux-packages
+        run: |
+          rm -rf "$RUNNER_TEMP/state" && mkdir -p "$RUNNER_TEMP/state/output"
+          cp output/*.deb "$RUNNER_TEMP/state/output/"
+          docker exec termux-package-builder tar -C / --exclude=data/data/com.termux -cf - data/data | zstd -q -T0 -o "$RUNNER_TEMP/state/data.tar.zst"
+          du -sh "$RUNNER_TEMP/state"/*
+
+      - name: Save the finished packages
+        if: always() && steps.collect.outcome == 'success'
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/state
+          key: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+
+      - name: Make the repository and bootstrap
+        run: |
+          mkdir -p out
+          ./packages/make-repo.sh "$RUNNER_TEMP/termux-packages/output" ${{ matrix.arch }} "$RUNNER_TEMP/repo"
+          ./packages/make-bootstrap.sh "$RUNNER_TEMP/termux-packages" ${{ matrix.arch }} "$RUNNER_TEMP/repo" out
+          ls -l out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: bootstrap-${{ matrix.arch }}
+          path: out
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: debs-${{ matrix.arch }}
+          path: ${{ runner.temp }}/termux-packages/output/*.deb
+
+  publish-bootstrap:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: bootstrap-*
+          merge-multiple: true
+      - name: Publish the bootstrap as a pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: bootstrap-r${{ github.run_number }}.${{ github.run_attempt }}
+        run: |
+          sha256sum bootstrap-*.zip | tee sha256sums
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease \
+            --title "$TAG" --notes "Bootstrap archives for com.revtmux, used by app/build.gradle. Not an app download." \
+            bootstrap-*.zip sha256sums

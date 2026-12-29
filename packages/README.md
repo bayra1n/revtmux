@@ -17,6 +17,9 @@ do not work here. This directory builds our own from [termux-packages](https://g
 bootstrap as a pre-release named `bootstrap-r<run>.<attempt>`. If a build runs out of time, re-run the
 failed jobs: they continue from the packages that are already finished.
 
+Finished packages are kept between runs. After changing how `prepare.sh` adapts a package, also raise
+its `TERMUX_PKG_REVISION` there, or the old build is kept.
+
 ## Use a new bootstrap in the app
 
 Copy the version and the four checksums (`sha256sums` in the release) to `downloadBootstraps` in
@@ -29,6 +32,7 @@ app is commented out. What is needed:
 
 1. A GPG signing key. The private key goes in a GitHub Actions secret, the public key in `keys/revtmux.gpg`
    (`gpg --export`, not armored). `prepare.sh` then turns on the repository and trusts only that key.
+   Raise the revision of `apt` and `termux-keyring` in `prepare.sh`, so that they are rebuilt with it.
 2. A workflow job that runs `make-repo.sh` with the key and uploads the result to the releases
    `apt-aarch64`, `apt-arm`, `apt-i686` and `apt-x86_64`.
 3. Packages to offer, in `EXTRA_PACKAGES` in `config.sh`.

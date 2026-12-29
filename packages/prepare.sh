@@ -64,15 +64,32 @@ EOF
 cp "$here/termux-change-repo.in" packages/termux-tools/termux-change-repo.revtmux
 cat >> packages/termux-tools/build.sh <<'EOF'
 
+# configure falls back to com.termux when these are not in its environment.
+export TERMUX_APP_PACKAGE TERMUX_BASE_DIR TERMUX_CACHE_DIR TERMUX_PREFIX TERMUX_ANDROID_HOME
+
 termux_step_post_get_source() {
 	# `pkg` would otherwise replace sources.list with a Termux mirror.
 	sed -i 's/^select_mirror() {$/&\n\treturn 0 # revtmux has a single repository/' scripts/pkg.in
 	grep -q 'revtmux has a single repository' scripts/pkg.in || termux_error_exit "pkg.in was not patched"
 	cp "$TERMUX_PKG_BUILDER_DIR/termux-change-repo.revtmux" scripts/termux-change-repo.in
 	sed -i -E 's/@TERMUX_APP_PACKAGE@\.app\.(TermuxService|TermuxOpenReceiver)/com.termux.app.\1/g' scripts/*.in
+	sed -i "s|/data/data/com\.termux/|$TERMUX_APP__DATA_DIR/|g" termux.properties
 	if grep -rqE '@TERMUX_APP_PACKAGE@\.app\.Termux' scripts; then termux_error_exit "class names were not patched"; fi
 }
 EOF
+
+# A comment in this script is installed as is.
+cat >> packages/termux-exec/build.sh <<'EOF'
+
+termux_step_post_get_source() {
+	sed -i "s|/data/data/com\.termux/|$TERMUX_APP__DATA_DIR/|g" \
+		app/main/scripts/termux/api/termux_exec/service/ld_preload/termux-exec-ld-preload-lib.in
+}
+EOF
+
+# Packages with changes that came after they were first built.
+edit packages/termux-tools/build.sh 's/^TERMUX_PKG_REVISION=1$/TERMUX_PKG_REVISION=2/'
+edit packages/termux-exec/build.sh 's/^TERMUX_PKG_REVISION=1$/TERMUX_PKG_REVISION=2/'
 
 # libxml2 is built with the build machine's doxygen, so doxygen for Android is not needed. Building it
 # fails: the source archive of the tag no longer matches the checksum in termux-packages.

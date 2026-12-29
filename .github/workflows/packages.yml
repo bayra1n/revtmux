@@ -41,12 +41,13 @@ jobs:
           ./scripts/free-space.sh
           df -h /
 
+      # Packages are rebuilt when their version or revision differs from the restored one.
       - name: Restore packages built by an earlier run
         uses: actions/cache/restore@v4
         with:
           path: ${{ runner.temp }}/state
-          key: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-
+          key: packages-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: packages-${{ matrix.arch }}-
 
       - name: Build
         id: build
@@ -78,7 +79,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: ${{ runner.temp }}/state
-          key: packages-${{ matrix.arch }}-${{ hashFiles('packages/config.sh', 'packages/prepare.sh', 'packages/termux-change-repo.in', 'packages/keys/**') }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: packages-${{ matrix.arch }}-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Make the repository and bootstrap
         run: |

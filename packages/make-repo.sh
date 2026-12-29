@@ -14,7 +14,11 @@ for deb in "$debs"/*_"$arch".deb "$debs"/*_all.deb; do
 done
 
 cd "$out"
-dpkg-scanpackages --multiversion . /dev/null 2> /dev/null | sed 's|^Filename: \./|Filename: |' > Packages
+dpkg-scanpackages . /dev/null 2> /dev/null | sed 's|^Filename: \./|Filename: |' > Packages
+# Only the newest version of a package is listed. Drop the others.
+for deb in *.deb; do
+	grep -qxF "Filename: $deb" Packages || rm "$deb"
+done
 gzip -9nkf Packages
 {
 	echo "Origin: revtmux"

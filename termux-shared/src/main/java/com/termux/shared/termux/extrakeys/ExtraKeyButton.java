@@ -26,6 +26,10 @@ public class ExtraKeyButton {
     public static final String KEY_POPUP = "popup";
 
 
+    /** The key name to make a key span several rows if using a dict to define the extra key. {key: name, rowSpan: 3} */
+    public static final String KEY_ROW_SPAN = "rowSpan";
+
+
     /**
      * The key that will be sent to the terminal, either a control character, like defined in
      * {@link ExtraKeysConstants#PRIMARY_KEY_CODES_FOR_STRINGS} (LEFT, RIGHT, PGUP...) or some text.
@@ -47,6 +51,10 @@ public class ExtraKeyButton {
      */
     @Nullable
     private final ExtraKeyButton popup;
+
+
+    /** The number of rows the key spans. A key that spans more than one row is put in its own last column. */
+    private final int rowSpan;
 
 
     /**
@@ -110,6 +118,7 @@ public class ExtraKeyButton {
         }
 
         this.popup = popup;
+        this.rowSpan = Math.max(1, config.optInt(KEY_ROW_SPAN, 1));
     }
 
     public String getStringFromJson(@NonNull JSONObject config, @NonNull String key) {
@@ -133,6 +142,11 @@ public class ExtraKeyButton {
     /** Get {@link #display}. */
     public String getDisplay() {
         return display;
+    }
+
+    /** Get {@link #rowSpan}. */
+    public int getRowSpan() {
+        return rowSpan;
     }
 
     /** Get {@link #popup}. */

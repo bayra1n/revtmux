@@ -437,7 +437,19 @@ public final class ExtraKeysView extends GridLayout {
         ExtraKeyButton[][] buttons = extraKeysInfo.getMatrix();
 
         setRowCount(buttons.length);
-        setColumnCount(maximumLength(buttons));
+        // Keys spanning several rows share one extra column after the longest row of other keys.
+        int columns = 0;
+        boolean hasTallKey = false;
+        for (ExtraKeyButton[] rowButtons : buttons) {
+            int length = 0;
+            for (ExtraKeyButton buttonInfo : rowButtons) {
+                if (buttonInfo.getRowSpan() > 1) hasTallKey = true;
+                else length++;
+            }
+            columns = Math.max(columns, length);
+        }
+        final int tallKeyColumn = columns;
+        setColumnCount(hasTallKey ? columns + 1 : columns);
 
         for (int row = 0; row < buttons.length; row++) {
             for (int col = 0; col < buttons[row].length; col++) {
@@ -523,8 +535,9 @@ public final class ExtraKeysView extends GridLayout {
                 }
                 int margin = dpToPx(BUTTON_MARGIN_DP);
                 param.setMargins(margin, margin, margin, margin);
-                param.columnSpec = GridLayout.spec(col, GridLayout.FILL, 1.f);
-                param.rowSpec = GridLayout.spec(row, GridLayout.FILL, 1.f);
+                int rowSpan = Math.min(buttonInfo.getRowSpan(), buttons.length - row);
+                param.columnSpec = GridLayout.spec(rowSpan > 1 ? tallKeyColumn : col, GridLayout.FILL, 1.f);
+                param.rowSpec = GridLayout.spec(row, rowSpan, GridLayout.FILL, rowSpan);
                 button.setLayoutParams(param);
 
                 addView(button);

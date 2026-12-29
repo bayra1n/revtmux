@@ -20,6 +20,7 @@ import com.termux.view.TerminalView;
 
 import org.json.JSONArray;
 import org.json.JSONException;
+import org.json.JSONObject;
 
 public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
 
@@ -30,9 +31,6 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
     final TermuxTerminalSessionActivityClient mTermuxTerminalSessionActivityClient;
 
     private static final String LOG_TAG = "TermuxTerminalExtraKeys";
-
-    /** Row shown above the user's extra keys while "more keys" is expanded. */
-    static final String MORE_KEYS_ROW = "[{key: 'SHIFT', display: '⇧'},'INS','DEL','|','~','BKSP','ENTER']";
 
     private boolean mMoreKeysExpanded;
 
@@ -45,12 +43,32 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
         setExtraKeys();
     }
 
-    /** Put {@link #MORE_KEYS_ROW} on top of the rows of an {@code extra-keys} property value. */
-    static String addMoreKeysRow(String extraKeys) throws JSONException {
+    /**
+     * The expanded form of an {@code extra-keys} property value: a new row on top with SHIFT, a few
+     * symbols and backspace, and a tall enter key on the right. PGUP and PGDN move from the end of
+     * a row to the new row, which frees the right column for enter.
+     */
+    static String addMoreKeys(String extraKeys) throws JSONException {
         JSONArray rows = new JSONArray(extraKeys);
-        JSONArray result = new JSONArray().put(new JSONArray(MORE_KEYS_ROW));
-        for (int i = 0; i < rows.length(); i++) result.put(rows.get(i));
+        JSONArray top = new JSONArray()
+            .put(new JSONObject().put("key", "SHIFT").put("display", "⇧"))
+            .put("|")
+            .put("~");
+        JSONArray result = new JSONArray().put(top);
+        for (int i = 0; i < rows.length(); i++) {
+            JSONArray row = rows.getJSONArray(i);
+            int last = row.length() - 1;
+            if (last >= 0 && isPageKey(row.get(last))) top.put(row.remove(last));
+            result.put(row);
+        }
+        top.put("BKSP");
+        top.put(new JSONObject().put("key", "ENTER").put("rowSpan", result.length()));
         return result.toString();
+    }
+
+    private static boolean isPageKey(Object key) {
+        String name = key instanceof JSONObject ? ((JSONObject) key).optString("key") : String.valueOf(key);
+        return "PGUP".equals(name) || "PGDN".equals(name);
     }
 
     public TermuxTerminalExtraKeys(TermuxActivity activity, @NonNull TerminalView terminalView,
@@ -85,7 +103,7 @@ public class TermuxTerminalExtraKeys extends TerminalExtraKeys {
                 extraKeysStyle = TermuxPropertyConstants.DEFAULT_IVALUE_EXTRA_KEYS_STYLE;
             }
 
-            if (mMoreKeysExpanded) extrakeys = addMoreKeysRow(extrakeys);
+            if (mMoreKeysExpanded) extrakeys = addMoreKeys(extrakeys);
 
             mExtraKeysInfo = new ExtraKeysInfo(extrakeys, extraKeysStyle, ExtraKeysConstants.CONTROL_CHARS_ALIASES);
         } catch (JSONException e) {

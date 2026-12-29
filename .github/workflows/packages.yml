@@ -51,7 +51,8 @@ jobs:
         working-directory: ${{ runner.temp }}/termux-packages
         run: |
           . "$GITHUB_WORKSPACE/packages/config.sh"
-          docker exec termux-package-builder sudo ln -sfn "/data/data/$REVTMUX_PACKAGE_NAME/aosp" /system
+          # The container forbids sudo, so start as root.
+          docker exec -u root termux-package-builder ln -sfn "/data/data/$REVTMUX_PACKAGE_NAME/aosp" /system
           if [ -f "$RUNNER_TEMP/state/data.tar.zst" ]; then
             zstd -dc "$RUNNER_TEMP/state/data.tar.zst" | docker exec -i termux-package-builder tar -C / -xf -
             mkdir -p output && cp "$RUNNER_TEMP"/state/output/* output/

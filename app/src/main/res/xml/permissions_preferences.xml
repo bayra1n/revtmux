@@ -1,0 +1,78 @@
+<PreferenceScreen xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <Preference
+        app:key="permissions_allow_essentials"
+        app:title="@string/permissions_allow_essentials_title"
+        app:summary="@string/permissions_allow_essentials_summary"
+        app:persistent="false"/>
+
+    <PreferenceCategory
+        app:title="@string/permissions_essentials_category">
+
+        <Preference
+            app:key="permission_background"
+            app:title="@string/permission_background_title"
+            app:summary="@string/permission_background_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_notifications"
+            app:title="@string/permission_notifications_title"
+            app:summary="@string/permission_notifications_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_storage"
+            app:title="@string/permission_storage_title"
+            app:summary="@string/permission_storage_summary"
+            app:persistent="false"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/permissions_optional_category">
+
+        <Preference
+            app:key="permission_all_files"
+            app:title="@string/permission_all_files_title"
+            app:summary="@string/permission_all_files_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_overlay"
+            app:title="@string/permission_overlay_title"
+            app:summary="@string/permission_overlay_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_background_data"
+            app:title="@string/permission_background_data_title"
+            app:summary="@string/permission_background_data_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_install"
+            app:title="@string/permission_install_title"
+            app:summary="@string/permission_install_summary"
+            app:persistent="false"/>
+
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        app:title="@string/permissions_system_limits_category">
+
+        <Preference
+            app:key="permission_child_processes"
+            app:title="@string/permission_child_processes_title"
+            app:summary="@string/permission_child_processes_summary"
+            app:persistent="false"/>
+
+        <Preference
+            app:key="permission_battery_guide"
+            app:title="@string/permission_battery_guide_title"
+            app:summary="@string/permission_battery_guide_summary"
+            app:persistent="false"/>
+
+    </PreferenceCategory>
+
+</PreferenceScreen>

@@ -49,6 +49,10 @@
     <string name="session_status_failed">exit %1$d</string>
     <string name="action_open_menu">Open menu</string>
     <string name="action_toggle_text_box">Text box</string>
+    <string name="action_toggle_extra_keys">Show or hide shortcut keys</string>
+    <string name="toggle_keys_label">Keys</string>
+    <string name="toggle_text_label">Text</string>
+    <string name="toggle_more_label">More</string>
     <string name="action_toggle_more_keys">More keys</string>
     <string name="action_send_text">Send</string>
     <string name="free_text_hint">Type one or more lines</string>
@@ -212,6 +216,50 @@
                 <string name="termux_terminal_view_terminal_margin_adjustment_on">Terminal margin adjustment will be enabled.
                     It should be enabled to try to fix the issue where soft keyboard covers part of extra keys/terminal view.
                     If it causes screen flickering on your devices, then disable it. (Default)</string>
+
+
+
+    <!-- Permissions Preferences -->
+    <string name="permissions_preferences_title">Permissions &amp; background</string>
+    <string name="permissions_preferences_summary">Keep running in the background and access files</string>
+
+    <string name="permissions_allow_essentials_title">Allow the essentials</string>
+    <string name="permissions_allow_essentials_summary">Asks for background running, notifications and storage, one after the other</string>
+    <string name="permissions_essentials_granted_title">The essentials are allowed</string>
+    <string name="permissions_essentials_granted_summary">Check the last section too: some phones still stop apps</string>
+
+    <string name="permissions_essentials_category">Essentials</string>
+    <string name="permission_background_title">Run in the background</string>
+    <string name="permission_background_summary">Turns off battery optimization, so sessions keep running with the screen off</string>
+    <string name="permission_background_restricted_summary">Battery usage is set to Restricted. Tap, then change it to Unrestricted under Battery.</string>
+    <string name="permission_notifications_title">Notifications</string>
+    <string name="permission_notifications_summary">Shows the running sessions, with the Exit and wake lock buttons</string>
+    <string name="permission_storage_title">Files and folders</string>
+    <string name="permission_storage_summary">Reads and writes Downloads, Pictures and other shared folders from ~/storage</string>
+    <string name="permission_storage_granted">Storage allowed. Your folders are in ~/storage</string>
+
+    <string name="permissions_optional_category">Optional</string>
+    <string name="permission_all_files_title">All files, SD card and USB</string>
+    <string name="permission_all_files_summary">Also writes to SD cards and USB drives</string>
+    <string name="permission_overlay_title">Display over other apps</string>
+    <string name="permission_overlay_summary">Lets scripts and add-ons open a session while the app is in the background</string>
+    <string name="permission_background_data_title">Data while Data Saver is on</string>
+    <string name="permission_background_data_summary">Keeps SSH and downloads connected in the background</string>
+    <string name="permission_install_title">Install apps</string>
+    <string name="permission_install_summary">Lets you open APK files from the terminal to install them</string>
+
+    <string name="permissions_system_limits_category">Limits no permission can lift</string>
+    <string name="permission_child_processes_title">Child process limit</string>
+    <string name="permission_child_processes_summary">Android 12 and higher can stop programs with \"signal 9\". Tap to see how to turn this off.</string>
+    <string name="permission_child_processes_off_summary">Turned off</string>
+    <string name="permission_child_processes_developer_message">Android stops programs when all apps together run more than 32 child processes, or when one uses a lot of CPU.\n\nTo turn this off, open Developer options and enable \"Disable child process restrictions\".\n\nIf Developer options is hidden, open About phone and tap Build number 7 times first.</string>
+    <string name="permission_child_processes_adb_message">Android stops programs when all apps together run more than 32 child processes, or when one uses a lot of CPU.\n\nTo turn this off, connect the phone to a computer with adb and run this once:\n\n%1$s</string>
+    <string name="permission_child_processes_adb_android_12_message">Android stops programs when all apps together run more than 32 child processes, or when one uses a lot of CPU. Android 12 can only lift the first limit.\n\nConnect the phone to a computer with adb and run this. Google Play services may reset it later:\n\n%1$s</string>
+    <string name="permission_child_processes_open_developer_options">Open Developer options</string>
+    <string name="permission_child_processes_copy_command">Copy command</string>
+    <string name="permission_child_processes_command_copied">Command copied</string>
+    <string name="permission_battery_guide_title">Battery saver of your phone maker</string>
+    <string name="permission_battery_guide_summary">Some makers stop apps anyway. Tap for the steps for your phone (dontkillmyapp.com).</string>
 
 
 

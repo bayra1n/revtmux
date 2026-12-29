@@ -7,6 +7,7 @@ import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.IntentFilter;
 import android.content.ServiceConnection;
 import android.net.Uri;
@@ -32,6 +33,7 @@ import android.widget.Toast;
 
 import com.termux.R;
 import com.termux.app.api.file.FileReceiverActivity;
+import com.termux.app.terminal.FloatingMenuButtonFader;
 import com.termux.app.terminal.TermuxActivityRootView;
 import com.termux.app.terminal.TermuxTerminalSessionActivityClient;
 import com.termux.app.terminal.io.TermuxTerminalExtraKeys;
@@ -69,6 +71,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.content.ContextCompat;
+import com.google.android.material.button.MaterialButton;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
@@ -556,7 +559,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         final boolean showNow = mPreferences.toogleShowTerminalToolbar();
         Logger.showToast(this, (showNow ? getString(R.string.msg_enabling_terminal_toolbar) : getString(R.string.msg_disabling_terminal_toolbar)), true);
         terminalToolbarViewPager.setVisibility(showNow ? View.VISIBLE : View.GONE);
-        updateMoreKeysButton();
+        updateKeysToggleButtons();
         if (showNow && isTerminalToolbarTextInputViewSelected()) {
             // Focus the text input view if just revealed.
             findViewById(R.id.terminal_toolbar_text_input).requestFocus();
@@ -592,11 +595,14 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
     }
 
     private void setBottomPanelButtons() {
-        findViewById(R.id.menu_button).setOnClickListener(v -> getDrawer().openDrawer(Gravity.LEFT));
+        View menuButton = findViewById(R.id.menu_button);
+        menuButton.setOnClickListener(v -> getDrawer().openDrawer(Gravity.LEFT));
+        mTerminalView.getViewTreeObserver().addOnPreDrawListener(new FloatingMenuButtonFader(mTerminalView, menuButton));
+        findViewById(R.id.keys_toggle_button).setOnClickListener(v -> toggleTerminalToolbar());
         findViewById(R.id.text_box_button).setOnClickListener(v -> setFreeTextPanelShown(!isFreeTextPanelShown()));
         findViewById(R.id.more_keys_button).setOnClickListener(v -> toggleMoreKeys());
         findViewById(R.id.free_text_send_button).setOnClickListener(v -> sendFreeText());
-        updateMoreKeysButton();
+        updateKeysToggleButtons();
     }
 
     private boolean isFreeTextPanelShown() {
@@ -605,8 +611,7 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
 
     private void setFreeTextPanelShown(boolean show) {
         findViewById(R.id.free_text_panel).setVisibility(show ? View.VISIBLE : View.GONE);
-        ImageButton button = findViewById(R.id.text_box_button);
-        button.setColorFilter(ContextCompat.getColor(this, show ? R.color.rt_key_toggled : R.color.rt_key_text));
+        setToggleActive(R.id.text_box_button, show);
         if (show) {
             View input = findViewById(R.id.free_text_input);
             input.requestFocus();
@@ -636,14 +641,28 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setTerminalToolbarHeight();
         if (mExtraKeysView != null)
             mExtraKeysView.reload(mTermuxTerminalExtraKeys.getExtraKeysInfo(), mTerminalToolbarDefaultHeight);
-        updateMoreKeysButton();
+        updateKeysToggleButtons();
     }
 
     /** The "more keys" button only makes sense while the extra keys are shown. */
-    private void updateMoreKeysButton() {
-        ImageButton button = findViewById(R.id.more_keys_button);
-        button.setVisibility(mPreferences.shouldShowTerminalToolbar() ? View.VISIBLE : View.GONE);
-        button.setImageResource(mTermuxTerminalExtraKeys.isMoreKeysExpanded() ? R.drawable.rt_ic_collapse : R.drawable.rt_ic_expand);
+    private void updateKeysToggleButtons() {
+        boolean keysShown = mPreferences.shouldShowTerminalToolbar();
+        setToggleActive(R.id.keys_toggle_button, keysShown);
+
+        boolean expanded = mTermuxTerminalExtraKeys.isMoreKeysExpanded();
+        MaterialButton moreButton = findViewById(R.id.more_keys_button);
+        moreButton.setVisibility(keysShown ? View.VISIBLE : View.GONE);
+        moreButton.setIconResource(expanded ? R.drawable.rt_ic_collapse : R.drawable.rt_ic_expand);
+        setToggleActive(R.id.more_keys_button, expanded);
+    }
+
+    /** Color a toggle of the row under the extra keys by whether what it controls is shown. */
+    private void setToggleActive(int id, boolean active) {
+        MaterialButton button = findViewById(id);
+        int color = ContextCompat.getColor(this, active ? R.color.rt_key_toggled : R.color.rt_toggle_off);
+        button.setTextColor(color);
+        button.setIconTint(ColorStateList.valueOf(color));
+        button.setSelected(active);
     }
 
     private void setNewSessionButtonView() {

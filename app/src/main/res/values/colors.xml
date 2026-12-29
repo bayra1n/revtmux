@@ -12,6 +12,7 @@
     <color name="rt_finished">#6B7282</color>
     <color name="rt_keys_bar">#15171D</color>
     <color name="rt_key">#252933</color>
+    <color name="rt_toggle_off">#8B91A1</color>
     <color name="rt_key_pressed">#3D4352</color>
     <color name="rt_key_text">#E8EAF0</color>
     <color name="rt_key_toggled">#FF8F7A</color>

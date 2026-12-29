@@ -49,6 +49,10 @@
     <string name="session_status_failed">exit %1$d</string>
     <string name="action_open_menu">Open menu</string>
     <string name="action_toggle_text_box">Text box</string>
+    <string name="action_toggle_extra_keys">Show or hide shortcut keys</string>
+    <string name="toggle_keys_label">Keys</string>
+    <string name="toggle_text_label">Text</string>
+    <string name="toggle_more_label">More</string>
     <string name="action_toggle_more_keys">More keys</string>
     <string name="action_send_text">Send</string>
     <string name="free_text_hint">Type one or more lines</string>

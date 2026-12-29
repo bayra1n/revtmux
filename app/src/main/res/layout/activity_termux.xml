@@ -109,6 +109,7 @@
                         android:insetBottom="0dp"
                         android:text="@string/action_new_session"
                         android:textAllCaps="false"
+                        android:letterSpacing="0"
                         android:textColor="@color/rt_on_accent"
                         android:textSize="15sp"
                         app:backgroundTint="@color/rt_accent"

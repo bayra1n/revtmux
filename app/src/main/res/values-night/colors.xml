@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="rt_accent">#8AB4FF</color>
+    <color name="rt_on_accent">#101216</color>
+    <color name="rt_drawer">#15171D</color>
+    <color name="rt_row_current">#252933</color>
+    <color name="rt_chip">#2E333F</color>
+    <color name="rt_text">#E8EAF0</color>
+    <color name="rt_text_dim">#9AA1B2</color>
+    <color name="rt_running">#5FD39A</color>
+    <color name="rt_failed">#FF6B6B</color>
+    <color name="rt_finished">#8B91A1</color>
+</resources>

@@ -1,18 +1,12 @@
 package com.termux.app.terminal;
 
-import android.annotation.SuppressLint;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.Typeface;
-import android.text.SpannableString;
-import android.text.Spanned;
 import android.text.TextUtils;
-import android.text.style.StyleSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -21,8 +15,6 @@ import androidx.core.content.ContextCompat;
 import com.termux.R;
 import com.termux.app.TermuxActivity;
 import com.termux.shared.termux.shell.command.runner.terminal.TermuxSession;
-import com.termux.shared.theme.NightMode;
-import com.termux.shared.theme.ThemeUtils;
 import com.termux.terminal.TerminalSession;
 
 import java.util.List;
@@ -31,15 +23,11 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
 
     final TermuxActivity mActivity;
 
-    final StyleSpan boldSpan = new StyleSpan(Typeface.BOLD);
-    final StyleSpan italicSpan = new StyleSpan(Typeface.ITALIC);
-
     public TermuxSessionsListViewController(TermuxActivity activity, List<TermuxSession> sessionList) {
         super(activity.getApplicationContext(), R.layout.item_terminal_sessions_list, sessionList);
         this.mActivity = activity;
     }
 
-    @SuppressLint("SetTextI18n")
     @NonNull
     @Override
     public View getView(int position, View convertView, @NonNull ViewGroup parent) {
@@ -49,46 +37,45 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             sessionRowView = inflater.inflate(R.layout.item_terminal_sessions_list, parent, false);
         }
 
-        TextView sessionTitleView = sessionRowView.findViewById(R.id.session_title);
+        TextView numberView = sessionRowView.findViewById(R.id.session_number);
+        TextView nameView = sessionRowView.findViewById(R.id.session_name);
+        TextView titleView = sessionRowView.findViewById(R.id.session_title);
+        TextView statusView = sessionRowView.findViewById(R.id.session_status);
+        ImageView statusDotView = sessionRowView.findViewById(R.id.session_status_dot);
+
+        numberView.setText(String.valueOf(position + 1));
 
         TerminalSession sessionAtRow = getItem(position).getTerminalSession();
         if (sessionAtRow == null) {
-            sessionTitleView.setText("null session");
+            nameView.setText("null session");
+            titleView.setVisibility(View.GONE);
+            statusView.setVisibility(View.GONE);
+            statusDotView.setVisibility(View.GONE);
             return sessionRowView;
         }
-
-        boolean shouldEnableDarkTheme = ThemeUtils.shouldEnableDarkTheme(mActivity, NightMode.getAppNightMode().getName());
-
-        if (shouldEnableDarkTheme) {
-            sessionTitleView.setBackground(
-                ContextCompat.getDrawable(mActivity, R.drawable.session_background_black_selected)
-            );
-        }
+        statusView.setVisibility(View.VISIBLE);
+        statusDotView.setVisibility(View.VISIBLE);
 
         String name = sessionAtRow.mSessionName;
-        String sessionTitle = sessionAtRow.getTitle();
+        nameView.setText(TextUtils.isEmpty(name) ? mActivity.getString(R.string.session_default_name, position + 1) : name);
 
-        String numberPart = "[" + (position + 1) + "] ";
-        String sessionNamePart = (TextUtils.isEmpty(name) ? "" : name);
-        String sessionTitlePart = (TextUtils.isEmpty(sessionTitle) ? "" : ((sessionNamePart.isEmpty() ? "" : "\n") + sessionTitle));
+        String title = sessionAtRow.getTitle();
+        titleView.setText(title);
+        titleView.setVisibility(TextUtils.isEmpty(title) ? View.GONE : View.VISIBLE);
 
-        String fullSessionTitle = numberPart + sessionNamePart + sessionTitlePart;
-        SpannableString fullSessionTitleStyled = new SpannableString(fullSessionTitle);
-        fullSessionTitleStyled.setSpan(boldSpan, 0, numberPart.length() + sessionNamePart.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        fullSessionTitleStyled.setSpan(italicSpan, numberPart.length() + sessionNamePart.length(), fullSessionTitle.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-
-        sessionTitleView.setText(fullSessionTitleStyled);
-
-        boolean sessionRunning = sessionAtRow.isRunning();
-
-        if (sessionRunning) {
-            sessionTitleView.setPaintFlags(sessionTitleView.getPaintFlags() & ~Paint.STRIKE_THRU_TEXT_FLAG);
+        int statusColor;
+        if (sessionAtRow.isRunning()) {
+            statusView.setText(R.string.session_status_running);
+            statusColor = R.color.rt_running;
+        } else if (sessionAtRow.getExitStatus() == 0) {
+            statusView.setText(R.string.session_status_finished);
+            statusColor = R.color.rt_finished;
         } else {
-            sessionTitleView.setPaintFlags(sessionTitleView.getPaintFlags() | Paint.STRIKE_THRU_TEXT_FLAG);
+            statusView.setText(mActivity.getString(R.string.session_status_failed, sessionAtRow.getExitStatus()));
+            statusColor = R.color.rt_failed;
         }
-        int defaultColor = shouldEnableDarkTheme ? Color.WHITE : Color.BLACK;
-        int color = sessionRunning || sessionAtRow.getExitStatus() == 0 ? defaultColor : Color.RED;
-        sessionTitleView.setTextColor(color);
+        statusDotView.setColorFilter(ContextCompat.getColor(mActivity, statusColor));
+
         return sessionRowView;
     }
 

@@ -12,6 +12,9 @@ import android.content.ServiceConnection;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.ContextMenu;
 import android.view.ContextMenu.ContextMenuInfo;
 import android.view.Gravity;
@@ -24,6 +27,7 @@ import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.ListView;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.termux.R;
@@ -62,6 +66,7 @@ import com.termux.view.TerminalViewClient;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.viewpager.widget.ViewPager;
 
@@ -246,6 +251,8 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         setTerminalToolbarView(savedInstanceState);
 
         setSettingsButtonView();
+
+        setDrawerTitleView();
 
         setNewSessionButtonView();
 
@@ -568,6 +575,15 @@ public final class TermuxActivity extends AppCompatActivity implements ServiceCo
         settingsButton.setOnClickListener(v -> {
             ActivityUtils.startActivity(this, new Intent(this, SettingsActivity.class));
         });
+    }
+
+    /** Color the "tmux" part of the drawer title with the accent color. */
+    private void setDrawerTitleView() {
+        TextView title = findViewById(R.id.drawer_title);
+        SpannableString text = new SpannableString(title.getText());
+        text.setSpan(new ForegroundColorSpan(ContextCompat.getColor(this, R.color.rt_accent)),
+            "rev".length(), text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        title.setText(text);
     }
 
     private void setNewSessionButtonView() {

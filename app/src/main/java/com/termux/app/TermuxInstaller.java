@@ -57,7 +57,7 @@ import static com.termux.shared.termux.TermuxConstants.TERMUX_STAGING_PREFIX_DIR
  * <p/>
  * (5.2) For every other zip entry, extract it into $STAGING_PREFIX and set execute permissions if necessary.
  */
-final class TermuxInstaller {
+public final class TermuxInstaller {
 
     private static final String LOG_TAG = "TermuxInstaller";
 
@@ -272,6 +272,12 @@ final class TermuxInstaller {
             title, null, "## " + title + "\n\n" + message + "\n\n" +
                 TermuxUtils.getTermuxDebugMarkdownString(activity),
             true, false, TermuxUtils.AppInfoMode.TERMUX_AND_PLUGIN_PACKAGES, true);
+    }
+
+    /** Set up ~/storage after storage access was granted, but leave it alone if it already exists. */
+    public static void setupStorageSymlinksIfMissing(final Context context) {
+        if (TermuxConstants.TERMUX_HOME_DIR.isDirectory() && !TermuxConstants.TERMUX_STORAGE_HOME_DIR.exists())
+            setupStorageSymlinks(context);
     }
 
     static void setupStorageSymlinks(final Context context) {

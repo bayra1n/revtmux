@@ -122,6 +122,16 @@ public class TermuxAppSharedPreferences extends AppSharedPreferences {
 
 
 
+    public boolean wasPermissionsScreenShown() {
+        return SharedPreferenceUtils.getBoolean(mSharedPreferences, TERMUX_APP.KEY_PERMISSIONS_SCREEN_SHOWN, TERMUX_APP.DEFAULT_VALUE_PERMISSIONS_SCREEN_SHOWN);
+    }
+
+    public void setPermissionsScreenShown(boolean value) {
+        SharedPreferenceUtils.setBoolean(mSharedPreferences, TERMUX_APP.KEY_PERMISSIONS_SCREEN_SHOWN, value, false);
+    }
+
+
+
     public static int[] getDefaultFontSizes(Context context) {
         float dipInPixels = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 1, context.getResources().getDisplayMetrics());
 

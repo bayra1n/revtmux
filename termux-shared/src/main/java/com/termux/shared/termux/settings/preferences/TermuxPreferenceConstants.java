@@ -126,6 +126,13 @@ public final class TermuxPreferenceConstants {
 
 
         /**
+         * Defines the key for whether the permissions screen was already shown on first run.
+         */
+        public static final String KEY_PERMISSIONS_SCREEN_SHOWN = "permissions_screen_shown";
+        public static final boolean DEFAULT_VALUE_PERMISSIONS_SCREEN_SHOWN = false;
+
+
+        /**
          * Defines the key for font size of termux terminal view.
          */
         public static final String KEY_FONTSIZE = "fontsize";

@@ -74,4 +74,8 @@ termux_step_post_get_source() {
 }
 EOF
 
+# libxml2 is built with the build machine's doxygen, so doxygen for Android is not needed. Building it
+# fails: the source archive of the tag no longer matches the checksum in termux-packages.
+edit packages/libxml2/build.sh 's/^(TERMUX_PKG_BUILD_DEPENDS=")doxygen, /\1/'
+
 echo "Prepared termux-packages for $REVTMUX_PACKAGE_NAME in $dest"

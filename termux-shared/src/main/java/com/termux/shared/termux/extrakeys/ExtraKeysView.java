@@ -343,13 +343,15 @@ public final class ExtraKeysView extends GridLayout {
         return mButtonToggledBackgroundColor;
     }
 
+    private boolean isToggledOn(ExtraKeyButton buttonInfo) {
+        if (!isSpecialButton(buttonInfo)) return false;
+        SpecialButtonState state = mSpecialButtons.get(SpecialButton.valueOf(buttonInfo.getKey()));
+        return state != null && state.isActive;
+    }
+
     /** The background a button should have when it is not being pressed. */
     private int getRestingBackgroundColor(ExtraKeyButton buttonInfo) {
-        if (isSpecialButton(buttonInfo)) {
-            SpecialButtonState state = mSpecialButtons.get(SpecialButton.valueOf(buttonInfo.getKey()));
-            if (state != null && state.isActive) return mButtonToggledBackgroundColor;
-        }
-        return mButtonBackgroundColor;
+        return isToggledOn(buttonInfo) ? mButtonToggledBackgroundColor : mButtonBackgroundColor;
     }
 
     /** Give a button the rounded key shape. */
@@ -450,7 +452,8 @@ public final class ExtraKeysView extends GridLayout {
                 }
 
                 button.setText(buttonInfo.getDisplay());
-                button.setTextColor(mButtonTextColor);
+                // A special button can still be toggled on from before a reload.
+                button.setTextColor(isToggledOn(buttonInfo) ? mButtonActiveTextColor : mButtonTextColor);
                 button.setAllCaps(mButtonTextAllCaps);
                 button.setPadding(0, 0, 0, 0);
                 styleKey(button);
@@ -696,6 +699,14 @@ public final class ExtraKeysView extends GridLayout {
             state.setIsActive(false);
 
         return true;
+    }
+
+    /** Turn a special button off, also when it is locked, such as before its key is removed. */
+    public void releaseSpecialButton(SpecialButton specialButton) {
+        SpecialButtonState state = mSpecialButtons.get(specialButton);
+        if (state == null) return;
+        state.setIsLocked(false);
+        state.setIsActive(false);
     }
 
     public MaterialButton createSpecialButton(String buttonKey, boolean needUpdate) {

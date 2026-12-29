@@ -37,13 +37,10 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             sessionRowView = inflater.inflate(R.layout.item_terminal_sessions_list, parent, false);
         }
 
-        TextView numberView = sessionRowView.findViewById(R.id.session_number);
         TextView nameView = sessionRowView.findViewById(R.id.session_name);
         TextView titleView = sessionRowView.findViewById(R.id.session_title);
         TextView statusView = sessionRowView.findViewById(R.id.session_status);
         ImageView statusDotView = sessionRowView.findViewById(R.id.session_status_dot);
-
-        numberView.setText(String.valueOf(position + 1));
 
         TerminalSession sessionAtRow = getItem(position).getTerminalSession();
         if (sessionAtRow == null) {
@@ -53,7 +50,6 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
             statusDotView.setVisibility(View.GONE);
             return sessionRowView;
         }
-        statusView.setVisibility(View.VISIBLE);
         statusDotView.setVisibility(View.VISIBLE);
 
         String name = sessionAtRow.mSessionName;
@@ -63,16 +59,20 @@ public class TermuxSessionsListViewController extends ArrayAdapter<TermuxSession
         titleView.setText(title);
         titleView.setVisibility(TextUtils.isEmpty(title) ? View.GONE : View.VISIBLE);
 
+        // The dot shows the state; only a failed session also gets a label.
         int statusColor;
+        statusView.setVisibility(View.GONE);
         if (sessionAtRow.isRunning()) {
-            statusView.setText(R.string.session_status_running);
             statusColor = R.color.rt_running;
+            statusDotView.setContentDescription(mActivity.getString(R.string.session_status_running));
         } else if (sessionAtRow.getExitStatus() == 0) {
-            statusView.setText(R.string.session_status_finished);
             statusColor = R.color.rt_finished;
+            statusDotView.setContentDescription(mActivity.getString(R.string.session_status_finished));
         } else {
-            statusView.setText(mActivity.getString(R.string.session_status_failed, sessionAtRow.getExitStatus()));
             statusColor = R.color.rt_failed;
+            statusView.setText(mActivity.getString(R.string.session_status_failed, sessionAtRow.getExitStatus()));
+            statusView.setVisibility(View.VISIBLE);
+            statusDotView.setContentDescription(null);
         }
         statusDotView.setColorFilter(ContextCompat.getColor(mActivity, statusColor));
 

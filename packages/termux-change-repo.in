@@ -1,0 +1,3 @@
+#!@TERMUX_PREFIX@/bin/sh
+echo "revtmux has a single package repository, so there is no mirror to choose."
+echo "Packages from Termux mirrors do not work in revtmux: they are compiled for com.termux."

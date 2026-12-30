@@ -221,11 +221,11 @@ task downloadBootstraps() {
         def packageVariant = project.ext.packageVariant
         if (packageVariant == "apt-android-7") {
             // Built by .github/workflows/packages.yml, see packages/README.md
-            def version = "@VERSION@"
-            downloadBootstrap("aarch64", "@aarch64@", version)
-            downloadBootstrap("arm", "@arm@", version)
-            downloadBootstrap("i686", "@i686@", version)
-            downloadBootstrap("x86_64", "@x86_64@", version)
+            def version = "r6.1"
+            downloadBootstrap("aarch64", "bbacc320ebc2f2641f8b77d850e8e0a4e0f77ff244ce77e8c0bab818b9ab5867", version)
+            downloadBootstrap("arm", "3a7eeead17ae82b490c998642d7b6e291948e5cf4758bfcb0f3f92a7491d9b92", version)
+            downloadBootstrap("i686", "83354546890b9dfa458f1712c672ddb6a1730a76340487d1ff626f886fd2ec8d", version)
+            downloadBootstrap("x86_64", "e5d56c112b28d4cec172da867d248f319ce534de9968945d9b967ea92a60e9d9", version)
         } else {
             throw new GradleException("Unsupported TERMUX_PACKAGE_VARIANT \"" + packageVariant + "\"")
         }

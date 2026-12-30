@@ -23,7 +23,8 @@ its `TERMUX_PKG_REVISION` there, or the old build is kept.
 ## Use a new bootstrap in the app
 
 Copy the version and the four checksums (`sha256sums` in the release) to `downloadBootstraps` in
-`app/build.gradle`.
+`app/build.gradle`. Delete `app/.cxx` and `app/build` before a local build: Gradle does not notice that
+the archive changed.
 
 ## Not done yet: `pkg install`
 

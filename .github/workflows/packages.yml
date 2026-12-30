@@ -95,8 +95,8 @@ jobs:
 
       - uses: actions/upload-artifact@v6
         with:
-          name: debs-${{ matrix.arch }}
-          path: ${{ runner.temp }}/termux-packages/output/*.deb
+          name: repo-${{ matrix.arch }}
+          path: ${{ runner.temp }}/repo
 
   publish-bootstrap:
     needs: build
